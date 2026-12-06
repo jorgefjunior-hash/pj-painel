@@ -524,7 +524,7 @@ function instagram(){
   if(IGT==='ideias'){
     const R=I.radar;
     h+=`<h2>Ideias de Reels</h2><div class="small muted" style="margin:-6px 4px 12px">Do Radar de ${esc(R.data)}. Toque em "Marcar para gravar" e vira tarefa do Conteúdo.</div>`;
-    h+=R.ideias.length?R.ideias.map(i=>{const m=igMarcada(i.id);return `<div class="card idea"><div class="tt">${esc(i.titulo)}</div><div>${esc(i.texto)}</div><div class="fo">${esc(i.fonte)}</div>${sbBtn('btn marc'+(m?' ja':''),{p_peca:i.id,p_acao:'OK',p_lote:null,p_opcao:i.titulo.slice(0,120),p_card:null},D.mesa+'?text='+encodeURIComponent('OK '+i.id),m?'Marcada ✓':'Marcar para gravar')}</div>`}).join(''):`<div class="empty">Radar sem ideias hoje.</div>`;
+    h+=R.ideias.length?R.ideias.map(i=>{const m=igMarcada(i.id);return `<div class="card idea"><div class="tt">${esc(i.titulo)}</div><div>${esc(i.texto)}</div><div class="fo">${esc(i.fonte)}</div>${sbBtn('btn marc'+(m?' ja':''),{p_peca:i.id,p_acao:'OK',p_lote:null,p_opcao:i.titulo.replace(/@/g,'').slice(0,120),p_card:null},D.mesa+'?text='+encodeURIComponent('OK '+i.id),m?'Marcada ✓':'Marcar para gravar')}</div>`}).join(''):`<div class="empty">Radar sem ideias hoje.</div>`;
   }
   if(IGT==='conc'){
     const R=I.radar;
