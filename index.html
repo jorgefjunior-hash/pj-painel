@@ -98,7 +98,7 @@ details.lote>summary{list-style:none;cursor:pointer}details.lote>summary::-webki
 .lk{font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;background:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{padding:30px 10px;text-align:center;color:var(--muted)}
 /* nav */
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + var(--safe-b));z-index:10}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + var(--safe-b));z-index:10}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:12px;font-weight:600;color:var(--muted);position:relative;letter-spacing:.02em}
 nav button .i{font-size:22px;line-height:1}
 nav button.on{color:var(--navy)}
@@ -117,6 +117,29 @@ nav .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--warn)
 .doc table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto;margin:10px 0}.doc td,.doc th{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
 .doc code{background:#EEF0F4;padding:1px 5px;border-radius:5px;font-size:.88em;word-break:break-all}.doc pre{background:#EEF0F4;padding:12px;border-radius:10px;overflow-x:auto;font-size:13px;white-space:pre-wrap}
 .spin{color:#fff;opacity:.8}
+
+/* aba Instagram (t_c89674dc) */
+.ig-sub{display:flex;gap:8px;overflow-x:auto;margin:14px 0 4px;padding-bottom:2px}
+.ig-sub button{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:600;color:var(--muted)}
+.ig-sub button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.spark{display:block;width:100%;height:46px;margin:6px 0 2px}
+.ig-id{font-size:17px;font-weight:600;margin:20px 4px 2px}
+.kpi .de{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.25}
+.idea .tt{font-size:19px;font-weight:600;line-height:1.25;margin-bottom:6px}
+.idea .fo{font-size:13px;color:var(--muted);margin-top:8px}
+.btn.marc{background:var(--navy);color:#fff;margin-top:12px;width:100%}
+.btn.marc.ja{background:#E3F3EB;color:var(--ok)}
+.dots{display:flex;gap:5px;margin:10px 0 4px}
+.dots i{flex:1;height:8px;border-radius:4px;background:#E4E2DC}
+.dots i.f{background:var(--ok)}.dots i.a{background:var(--mark)}
+.tl{position:relative;margin:6px 0 0 8px;padding-left:22px;border-left:2px solid var(--line)}
+.tl .it{position:relative;padding:4px 0 18px}
+.tl .it:before{content:"";position:absolute;left:-30px;top:9px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--navy)}
+.tl .it.jorge:before{border-color:var(--warn);background:var(--warn)}
+.tl .it.pausado:before{border-color:#9aa3b5;background:#9aa3b5}
+.tl .dt{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.tl .tt{font-size:18px;font-weight:600;line-height:1.3}
+.tl .dd{font-size:15px;color:var(--muted);margin-top:2px}
 </style>
 </head>
 <body>
@@ -139,6 +162,7 @@ nav .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--warn)
     <button data-t="voce"><span class="i">✓</span>Você<span class="badge hide" id="bd"></span></button>
     <button data-t="semana"><span class="i">▦</span>Semana</button>
     <button data-t="numeros"><span class="i">◢</span>Números</button>
+    <button data-t="instagram"><span class="i">◎</span>Insta</button>
     <button data-t="entregas"><span class="i">▤</span>Entregas</button>
   </nav>
 </div>
@@ -202,7 +226,7 @@ $('#rf').addEventListener('click',async()=>{$('#rf').textContent='…';try{CFG=a
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t);});
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(D&&t&&t!==TAB)go(t);});
 
-const TITULO={hoje:'Hoje',voce:'Precisa de você',semana:'Semana',numeros:'Números',entregas:'Entregas'};
+const TITULO={hoje:'Hoje',voce:'Precisa de você',semana:'Semana',numeros:'Números',instagram:'Instagram',entregas:'Entregas'};
 function go(t){
   if(!TITULO[t]) t='hoje'; TAB=t;
   if(location.hash!=='#'+t) history.replaceState(null,'','#'+t);
@@ -210,7 +234,7 @@ function go(t){
   $('#ttl').textContent=TITULO[t];
   $('#upd').textContent='Conferido '+(CFG.checado||D.gerado_label)+(SB.vivo?' · seus OKs ao vivo':' · atualiza a cada 30 min');
   const n=pendN();const bd=$('#bd');bd.textContent=n;bd.classList.toggle('hide',!n);
-  $('#main').innerHTML=({hoje,voce,semana,numeros,entregas})[t]();
+  $('#main').innerHTML=({hoje,voce,semana,numeros,instagram,entregas})[t]();
   window.scrollTo(0,0); thumbs();
 }
 
@@ -396,8 +420,8 @@ function sbRender(){
   if(!D) return;
   const y=window.scrollY, ab=[...document.querySelectorAll('#main details')].map(d=>d.open);
   const n=pendN();const bd=$('#bd');bd.textContent=n;bd.classList.toggle('hide',!n);
-  if(TAB==='voce'||TAB==='hoje'){
-    $('#main').innerHTML=({hoje,voce})[TAB]();
+  if(TAB==='voce'||TAB==='hoje'||TAB==='instagram'){
+    $('#main').innerHTML=({hoje,voce,instagram})[TAB]();
     document.querySelectorAll('#main details').forEach((d,i)=>{if(i<ab.length) d.open=ab[i];});
     window.scrollTo(0,y); thumbs();
   }
@@ -467,6 +491,54 @@ function numeros(){
   if(N.funil) h+=`<h2>Funil (nenhum número sozinho)</h2><div class="card funil">${esc(N.funil).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</div>`;
   if(N.relatorio&&N.relatorio.id) h+=`<button class="btn sm ghost" data-open="${esc(N.relatorio.id)}" data-tipo="doc" data-nome="${esc(N.relatorio.nome)}">Abrir relatório do Analista</button>`;
   return h||`<div class="empty">Sem números ainda.</div>`;
+}
+
+
+/* ---------- Instagram (t_c89674dc) ---------- */
+let IGT=localStorage.getItem('pj_igt')||'passos';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-igt]');if(!b)return;IGT=b.dataset.igt;localStorage.setItem('pj_igt',IGT);const y=window.scrollY;$('#main').innerHTML=instagram();window.scrollTo(0,y);});
+function igBr(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function igDia(d){return d?d.slice(8,10)+'/'+d.slice(5,7):'';}
+function spark(s){if(!s||s.length<2)return '';const mn=Math.min(...s),mx=Math.max(...s),r=(mx-mn)||1;const pts=s.map((v,i)=>`${(i/(s.length-1)*300).toFixed(1)},${(40-(v-mn)/r*34).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><polyline fill="none" stroke="#0d1c3d" stroke-width="2.5" stroke-linejoin="round" points="${pts}"/></svg>`;}
+function igMarcada(id){return SB.rows.some(r=>r.peca===id&&r.acao==='OK');}
+function instagram(){
+  const I=D.ig; if(!I) return `<div class="empty">Sem dados do Instagram ainda.</div>`;
+  const abas=[['passos','Próximos passos'],['numeros','Números'],['ideias','Ideias do dia'],['conc','Concorrentes'],['esteira','Esteira']];
+  let h=`<div class="ig-sub">${abas.map(a=>`<button data-igt="${a[0]}" class="${IGT===a[0]?'on':''}">${a[1]}</button>`).join('')}</div>`;
+  if(IGT==='passos'){
+    h+=`<h2>Próximas 2 semanas</h2><div class="small muted" style="margin:-6px 4px 14px">Vermelho: depende de você. Cinza: pausado. Nada sai sem seu OK.</div><div class="tl">`;
+    h+=I.passos.map(p=>`<div class="it ${p.quem==='Jorge'?'jorge':p.quem==='Pausado'?'pausado':''}"><div class="dt">${esc(p.rotulo)}${p.hora?' · '+esc(p.hora):''} · ${esc(p.quem)}</div><div class="tt">${esc(p.titulo)}</div>${p.detalhe?`<div class="dd">${esc(p.detalhe)}</div>`:''}</div>`).join('');
+    h+=`</div>`;
+  }
+  if(IGT==='numeros'){
+    I.analytics.forEach(a=>{
+      h+=`<div class="ig-id">${esc(a.perfil)}</div><div class="small muted" style="margin:0 4px 8px">Seguidores de ${igDia(a.de)} a ${igDia(a.ate)}</div><div class="card" style="padding:12px 16px 8px"><div class="big">${igBr(a.serie[a.serie.length-1]||'')}</div>${spark(a.serie)}</div><div class="grid2">`;
+      h+=a.valores.slice(1).map(v=>`<div class="kpi"><div class="r">${esc(v.rotulo)}</div><div class="v ${v.valor?'':'sd'}">${v.valor?esc(v.valor):'sem dado'}</div>${v.valor?`<div class="de">lido em ${esc(igDia(v.de))}</div>`:''}</div>`).join('');
+      h+=`</div>`;
+    });
+    const M=I.melhores;
+    h+=`<h2>O que mais funcionou</h2>`;
+    h+=M.pecas.length?M.pecas.map(p=>`<div class="card"><div class="tt" style="font-weight:600;font-size:18px">${esc(p.peca)}</div><div class="small muted">${esc(p.quando)}</div><div class="grid2" style="margin-top:10px"><div><div class="big" style="font-size:30px">${igBr(p.views)}</div><div class="small muted">views</div></div><div><div class="big" style="font-size:30px">${p.alcance?igBr(p.alcance):'·'}</div><div class="small muted">alcance</div></div></div></div>`).join('')+(M.ref?`<div class="small muted" style="margin:0 4px">${esc(M.ref)}</div>`:''):`<div class="empty">Sem leitura de peças.</div>`;
+    h+=`<div class="small muted" style="margin:14px 4px">Fonte: Analista (Graph e Business Suite, só leitura). Data pequena em cada número = quando foi lido. "sem dado" = a leitura falhou ou a Meta não entrega esse número.</div>`;
+  }
+  if(IGT==='ideias'){
+    const R=I.radar;
+    h+=`<h2>Ideias de Reels</h2><div class="small muted" style="margin:-6px 4px 12px">Do Radar de ${esc(R.data)}. Toque em "Marcar para gravar" e vira tarefa do Conteúdo.</div>`;
+    h+=R.ideias.length?R.ideias.map(i=>{const m=igMarcada(i.id);return `<div class="card idea"><div class="tt">${esc(i.titulo)}</div><div>${esc(i.texto)}</div><div class="fo">${esc(i.fonte)}</div>${sbBtn('btn marc'+(m?' ja':''),{p_peca:i.id,p_acao:'OK',p_lote:null,p_opcao:i.titulo.slice(0,120),p_card:null},D.mesa+'?text='+encodeURIComponent('OK '+i.id),m?'Marcada ✓':'Marcar para gravar')}</div>`}).join(''):`<div class="empty">Radar sem ideias hoje.</div>`;
+  }
+  if(IGT==='conc'){
+    const R=I.radar;
+    h+=`<h2>Os seus quatro</h2><div class="small muted" style="margin:-6px 4px 12px">Top do Radar de ${esc(R.data)} (semana).</div>`;
+    h+=R.seus.map(c=>c.item?`<a class="card" href="${esc(c.item.link)}" target="_blank" rel="noopener" style="display:block;text-decoration:none"><div class="small muted">${esc(c.nome)} · ${esc(c.handle)}</div><div style="font-size:18px;font-weight:600;margin:4px 0">${esc(c.item.titulo)}</div><div class="big" style="font-size:30px">${igBr(c.item.views)} <span class="small muted" style="font-weight:500">views</span></div>${c.item.serve?`<div class="small muted" style="margin-top:8px">Para nós: ${esc(c.item.serve)}</div>`:''}</a>`:`<div class="card"><div class="small muted">${esc(c.nome)} · ${esc(c.handle)}</div><div class="muted" style="margin-top:4px">Nenhum Reel no top desta semana.</div></div>`).join('');
+    const outros=R.itens.filter(i=>!R.seus.some(c=>c.item&&c.item.n===i.n));
+    h+=`<h2>Outros virais do nicho</h2>`+outros.map(i=>`<a class="row3" href="${esc(i.link)}" target="_blank" rel="noopener" style="text-decoration:none;grid-template-columns:80px 1fr"><div class="h small">${igBr(i.views)}</div><div><div class="p">${esc(i.perfil)}</div><div class="small muted">${esc(i.titulo)}</div></div></a>`).join('');
+  }
+  if(IGT==='esteira'){
+    const E=I.esteira;
+    h+=`<h2>Esteira de produção</h2><div class="small muted" style="margin:-6px 4px 12px">${E.etapas.join(' → ')}. Verde: feito. Amarelo: esperando você.</div>`;
+    h+=E.pecas.length?E.pecas.map(p=>{const dots=E.etapas.map((_,k)=>`<i class="${k<p.feito?'f':(k===p.feito&&p.espera_jorge&&k===3?'a':'')}"></i>`).join('');const prox=p.feito>=7?'Completo':E.etapas[p.feito];return `<div class="card"><div class="small muted">${esc(p.dia)} · ${esc(p.hora||'')} · ${esc(p.formato)}</div><div class="p" style="font-size:19px;font-weight:600">${esc(p.peca)}</div><div class="dots">${dots}</div><div class="small"><b>${p.feito>=7?'Completo':'Próxima etapa: '+esc(prox)}</b>${p.espera_jorge?' · <span style="color:var(--warn);font-weight:600">falta seu OK</span>':''}</div><div class="small muted" style="margin-top:4px">${esc(p.status)}</div></div>`}).join(''):`<div class="empty">Sem peças na grade.</div>`;
+  }
+  return h;
 }
 
 /* ---------- entregas ---------- */
