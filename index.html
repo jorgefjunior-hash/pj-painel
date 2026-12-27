@@ -66,6 +66,7 @@ h2{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute
 .pend .t{font-size:18px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pend .t.open{-webkit-line-clamp:unset}
 .pend .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pend .acts.tres{display:grid;grid-template-columns:repeat(3,1fr)}.pend .acts.tres .btn{padding:0 6px;min-height:52px}
 .det{font-size:15px;color:var(--muted);margin-top:4px;display:none}
 .pc .tit{font-size:19px;font-weight:600;line-height:1.3;margin-top:2px}
 .pc .meta{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.4}
@@ -262,70 +263,56 @@ function hoje(){
   h+=`<h2>${esc(D.hoje_label)} · o que publica</h2>`;
   h+= D.hoje.length? D.hoje.map((x,i)=>slot(x,i===p)).join('') : `<div class="card empty">Nada programado hoje.</div>`;
   const pend=pendN();
-  if(pend) h+=`<a class="card" href="#voce" style="display:flex;align-items:center;justify-content:space-between;text-decoration:none;background:var(--navy);color:#fff;border:0"><div><div class="big">${pend}</div><div style="opacity:.8">coisas esperam seu OK</div></div><div style="font-size:30px">›</div></a>`;
+  if(pend) h+=`<a class="card" href="#voce" style="display:flex;align-items:center;justify-content:space-between;text-decoration:none;background:var(--navy);color:#fff;border:0"><div><div class="big">${pend}</div><div style="opacity:.8">${pend===1?'coisa espera você':'coisas esperam você'}</div></div><div style="font-size:30px">›</div></a>`;
   if(D.amanha.length){h+=`<h2>Amanhã</h2>`+D.amanha.map(x=>slot(x,false)).join('');}
   return h;
 }
 
 /* ---------- precisa de você ---------- */
 function anexos(as){return (as||[]).map(a=>`<button class="btn sm ghost" data-open="${esc(a.id)}" data-tipo="${a.tipo}" data-nome="${esc(a.nome)}">${a.tipo==='video'?'▶ Ver vídeo':a.tipo==='img'?'Ver imagem':'Abrir'}</button>`).join('');}
-function pendN(){return filaVoce().abertos.length+D.pendencias.filter(x=>x.fonte==='Leads').length;}
-/* ---------- aba Você = só o que falta, por data (card t_c4c36a4b) ---------- */
+function pendN(){return filaVoce().abertos.length+D.pendencias.length;}
+/* ---------- aba Você = no máximo 3 decisões à vista, por prazo; o resto recolhido (ordem do Jorge 27/12) ---------- */
 function prazoMs(s){if(!s) return Infinity; const t=s.indexOf('T')>0?s:s+'T23:59'; const d=new Date(t); return isNaN(d)?Infinity:d.getTime();}
 function filaVoce(){
-  const A=D.aprov, abertos=[], feitos=[], lotesOk=[];
+  const A=D.aprov, abertos=[], agora=Date.now();
   if(A){
-    A.lotes.forEach(L=>{
-      const pend=L.pecas.filter(p=>p.estado!=='ok');
-      if(!pend.length){lotesOk.push(L);return;}
-      pend.forEach(p=>abertos.push({k:'peca',p,ms:prazoMs(p.data?(p.data+'T'+(p.hora||'23:59')):''),lab:p.quando}));
-      feitos.push(...L.pecas.filter(p=>p.estado==='ok').map(p=>({k:'peca',p,ms:0,lab:p.quando})));
-    });
-    A.outras.forEach(o=>{(o.resposta?feitos:abertos).push({k:'outra',o,ms:prazoMs(o.prazo),lab:o.prazo_label||'sem prazo'});});
+    A.lotes.forEach(L=>L.pecas.filter(p=>p.estado!=='ok'&&p.estado!=='ajuste').forEach(p=>abertos.push({k:'peca',p,ms:prazoMs(p.data?(p.data+'T'+(p.hora||'23:59')):''),lab:p.quando})));
+    A.outras.forEach(o=>{if(!o.resposta) abertos.push({k:'outra',o,ms:prazoMs(o.prazo),lab:o.prazo_label||'sem prazo'});});
   }
-  D.pendencias.filter(x=>x.fonte!=='Leads').forEach(x=>abertos.push({k:'pend',x,ms:Infinity,lab:'sem prazo'}));
-  abertos.sort((a,b)=>a.ms-b.ms);
-  return {abertos,feitos,lotesOk};
+  const vivos=abertos.filter(x=>x.ms>agora);        // venceu: some na hora (o build arquiva)
+  vivos.sort((a,b)=>a.ms===b.ms?0:(a.ms<b.ms?-1:1));
+  return {abertos:vivos};
 }
-function balde(ms){
-  if(ms===Infinity) return 'Sem prazo';
-  const now=new Date(), d=new Date(ms), d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  if(ms<now.getTime()) return 'Vencidas';
-  const dias=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-d0)/864e5);
-  return dias===0?'Hoje':dias===1?'Amanhã':dias<=7?'Próximos 7 dias':'Depois';
+function prazoTxt(it){
+  if(it.ms===Infinity) return 'Sem prazo';
+  const now=new Date(), d=new Date(it.ms);
+  const dias=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  const quando=dias===0?'Hoje · ':dias===1?'Amanhã · ':'';
+  return quando+it.lab;
 }
-function itemFila(it,venc){
-  const red=venc?'color:var(--warn)':'';
-  const prz=`<div class="small" style="font-weight:700;${red||'color:var(--muted)'}">${venc?'⚠ venceu · ':''}${esc(it.lab)}</div>`;
-  if(it.k==='peca') return peca(it.p).replace('<div class="card pc ','<div class="card pc '+(venc?'venc ':''));
-  if(it.k==='pend'){const x=it.x;return `<div class="card pend"><div>${prz}<div class="t" onclick="this.classList.toggle('open')">${esc(x.texto)}</div>${x.detalhe?`<div class="det">${esc(x.detalhe)}</div>`:''}</div>
-   <div class="acts"><a class="btn sm dk" href="${esc(x.tg)}" target="_blank" rel="noopener">${esc(x.rotulo||"Responder na Mesa")}</a>${anexos(x.anexos)}</div></div>`;}
-  const o=it.o;
-  const chip=o.tipo==='feito'?'<span class="chip">você faz</span>':'<span class="chip falta">seu OK</span>';
-  return `<div class="card pend ${venc?'venc':''}" data-item="${esc(o.id)}"><div>${prz}<div class="tit" style="font-size:19px;font-weight:600;line-height:1.3;margin-top:2px">${esc(o.titulo)}</div>
-    <div class="chips">${chip}${o.card?`<span class="chip">${esc(o.card)}</span>`:''}</div>
-    ${o.acao?`<div style="font-size:16px;margin-top:4px"><b>Você:</b> ${esc(o.acao)}</div>`:''}
-    ${o.texto?(o.vnd?`<div class="t open" style="font-size:16px;color:var(--ink,#0d1c3d);margin-top:6px;white-space:pre-line;background:#f4f6fa;border-radius:10px;padding:10px">${esc(o.texto)}</div>`:`<div class="t" onclick="this.classList.toggle('open')" style="font-size:15px;color:var(--muted);margin-top:4px;white-space:pre-line">${esc(o.texto)}</div>`):''}</div>
-    <div class="acts">${o.link?`<a class="btn sm ghost" href="${esc(o.link[1])}" target="_blank" rel="noopener">${esc(o.link[0])}</a>`:''}
-    ${o.botoes.map(b=>b.sb?sbBtn('btn sm '+(b.sb.p_acao==='AJUSTE'||b.sb.p_acao==='NÃO'?'ghost':'dk'),b.sb,b.tg,b.rotulo,b.sb.p_acao==='AJUSTE'?1:0):`<a class="btn sm ghost" href="${esc(b.tg)}" target="_blank" rel="noopener">${esc(b.rotulo)}</a>`).join('')}${anexos(o.anexos)}</div></div>`;
+function itemFila(it){
+  if(it.k==='peca') return peca(it.p);
+  const o=it.o, urg=it.ms-Date.now()<36*36e5;
+  const prz=`<div class="small" style="font-weight:700;color:var(${urg?'--warn':'--muted'})">${esc(prazoTxt(it))}</div>`;
+  const vnd=o.vnd&&o.texto?`<div style="font-size:16px;margin-top:6px;white-space:pre-line;background:#f4f6fa;border-radius:10px;padding:10px">${esc(o.texto)}</div>`:'';
+  const extra=anexos(o.anexos)+(o.link?`<a class="btn sm ghost" href="${esc(o.link[1])}" target="_blank" rel="noopener">${esc(o.link[0])}</a>`:'');
+  const det=(!o.vnd&&(o.texto||extra))?`<details class="leg"><summary>▸ Ver detalhes</summary>${o.texto?`<div class="legtxt">${esc(o.texto)}</div>`:''}${extra?`<div class="opts">${extra}</div>`:''}</details>`:'';
+  const simples=o.botoes.length<=3&&o.botoes.every(b=>b.rotulo.length<10);
+  return `<div class="card pend" data-item="${esc(o.id)}"><div>${prz}<div style="font-size:20px;font-weight:600;line-height:1.3;margin-top:2px">${esc(o.titulo)}</div>
+    ${o.acao?`<div style="font-size:16px;margin-top:6px">${esc(o.acao)}</div>`:''}${vnd}${det}</div>
+    <div class="acts ${simples?'tres':''}">${o.botoes.map(b=>sbBtn('btn sm '+(b.sb.p_acao==='OK'?'dk':'ghost'),b.sb,b.tg,b.rotulo,b.sb.p_acao==='AJUSTE'?1:0)).join('')}</div></div>`;
 }
 function voce(){
-  const F=filaVoce(), ld=D.pendencias.filter(x=>x.fonte==='Leads');
+  const F=filaVoce(), ld=D.pendencias;
   const item=x=>`<div class="card pend"><div><div class="t" onclick="this.classList.toggle('open')">${esc(x.texto)}</div>${x.detalhe?`<div class="det">${esc(x.detalhe)}</div>`:''}</div>
    <div class="acts"><a class="btn sm dk" href="${esc(x.tg)}" target="_blank" rel="noopener">${esc(x.rotulo||"Responder na Mesa")}</a>${anexos(x.anexos)}</div></div>`;
-  const nv=F.abertos.filter(it=>balde(it.ms)==='Vencidas').length;
-  let h=`<div class="card" style="margin-top:14px"><div class="big">${F.abertos.length+ld.length}<span class="muted" style="font-size:20px"> faltam${nv?` · <span style="color:var(--warn)">${nv} vencidas</span>`:''}</span></div><div class="muted small" style="margin-top:6px">Só o que falta, por prazo. ${SB.on?'Tocou OK ou Feito: grava na hora, sai da lista e a Mesa recebe em até 2 min.':'Cada botão abre a Mesa no Telegram com o texto pronto.'}</div></div>`;
+  let h='';
   if(ld.length) h+=`<h2 style="color:var(--warn)">Médicos esperando resposta</h2>`+ld.map(item).join('');
-  let atual='';
-  F.abertos.forEach(it=>{const b=balde(it.ms); if(b!==atual){atual=b;h+=`<h2${b==='Vencidas'?' style="color:var(--warn)"':''}>${b}</h2>`;} h+=itemFila(it,b==='Vencidas');});
-  if(!F.abertos.length&&!ld.length) h+=`<div class="card empty">Nada esperando você. ✓</div>`;
-  const nf=F.feitos.filter(x=>x.k==='outra').length+F.lotesOk.length;
-  if(nf){
-    h+=`<details class="lote" style="margin-top:26px"><summary><h2 class="lotehd"><span>Já respondidos · ${nf}</span><span class="seta">›</span></h2></summary>`;
-    h+=F.feitos.filter(x=>x.k==='outra').sort((a,b)=>String(b.o.resposta).localeCompare(String(a.o.resposta))).map(x=>`<div class="row3"><div class="h small" style="color:var(--ok)">✓</div><div><div class="p">${esc(x.o.titulo)}</div><div class="small muted">${esc(x.o.resposta)}</div></div></div>`).join('');
-    h+=F.lotesOk.map(L=>`<div class="row3"><div class="h small" style="color:var(--ok)">✓</div><div><div class="p">${esc(L.rotulo)}</div><div class="small muted">${L.n} de ${L.n} peças com OK</div></div></div>`).join('');
-    h+=`</details>`;
-  }
+  const top=F.abertos.slice(0,3), resto=F.abertos.slice(3);
+  if(top.length) h+=`<h2>${top.length===1?'Sua decisão':'Suas '+top.length+' decisões'}</h2>`+top.map(itemFila).join('');
+  if(resto.length) h+=`<details class="lote" id="resto" style="margin-top:18px"><summary><h2 class="lotehd"><span>Depois · mais ${resto.length}</span><span class="seta">›</span></h2></summary>${resto.map(itemFila).join('')}</details>`;
+  if(!F.abertos.length&&!ld.length) h+=`<div class="card empty" style="margin-top:14px">Nada esperando você. ✓</div>`;
+  if(F.abertos.length) h+=`<div class="small muted" style="margin:16px 4px">${SB.on?'Respondeu, sumiu daqui.':'Cada botão abre a Mesa no Telegram com o texto pronto.'} Passou do prazo sem resposta: é arquivado e nada sai.</div>`;
   h+=`<div style="margin-top:22px"><a class="btn dk" href="${esc(D.mesa)}" target="_blank" rel="noopener">Abrir a Mesa do Dono</a></div>`;
   return h;
 }
